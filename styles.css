@@ -3,6 +3,17 @@
 :root { --bg:#090407; --panel:#170910; --panel-2:#24101a; --line:rgba(255,220,206,.14); --text:#fff7f0; --muted:#b79da8; --ember:#ff6038; --mango:#ffc857; --lime:var(--mango); --pink:#ff4f9a; --mono:'DM Mono',monospace; --sans:'Space Grotesk',sans-serif; }
 * { box-sizing:border-box; }
 html { background:var(--bg); color:var(--text); font-family:var(--sans); scroll-behavior:smooth; }
+/* Native desktop wheel/trackpad scrolling must not be turned into a queue of
+   overlapping smooth-scroll animations. That queue is perceived as jumps or
+   teleporting when several wheel deltas arrive together. Explicit scripted
+   transitions still request their own behavior; Android keeps its established
+   scroll treatment unchanged. */
+@media (min-width:1100px){
+  html { scroll-behavior:auto; }
+  .rail,.scene-strip,.poster-strip,.cast-gallery-row,
+  .detail-trailer-rail,.detail-cast-rail,.detail-related-rail,
+  .search-recommendation-rail { scroll-behavior:auto; }
+}
 body { margin:0; min-width:320px; overflow-x:hidden; background:radial-gradient(circle at 86% 4%,rgba(255,96,56,.2),transparent 24rem),radial-gradient(circle at 7% 38%,rgba(255,79,154,.1),transparent 30rem),var(--bg); }
 button, input { font:inherit; }
 button { cursor:pointer; }
