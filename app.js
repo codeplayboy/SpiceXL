@@ -3220,7 +3220,19 @@ const messages={startup:'INITIALIZING SPICEXL',regional:'DISCOVERING INTERNATION
   const {ready,total,progress:value}=arcadeProgress();
   if(status){status.textContent=message;status.dataset.glitch=message;}
   if(corner)corner.textContent=String(startupWarmup.stage||'STARTUP').toUpperCase();
-  if(progress)progress.setAttribute('aria-label',`${value}% complete`);
+  if(progress){
+    progress.setAttribute('aria-label',`${value}% complete`);
+    // Desktop keeps the real progress value painted immediately while the
+    // GSAP tween interpolates the visual transition. This prevents the
+    // collection counter and the fill from briefly disagreeing after a live
+    // warm-up update. Android retains its existing animation path unchanged.
+    if(!isAndroid){
+      const fill=progress.querySelector('i');
+      const percent=progress.querySelector('b');
+      if(fill)fill.style.width=`${value}%`;
+      if(percent)percent.textContent=`${value}%`;
+    }
+  }
   if(count)count.textContent=`${ready} / ${total||'—'} COLLECTIONS READY`;
   return true;
 }

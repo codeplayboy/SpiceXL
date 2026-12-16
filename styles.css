@@ -2789,6 +2789,34 @@ html.is-android .card:focus-within { will-change:filter; }
     transform:translate3d(-12%,0,0);
     animation:desktop-loading-scan 1.7s linear infinite;
   }
+  .app-shell.loading-shell .arcade-loading::after{
+    content:"";
+    position:absolute;
+    inset:-18%;
+    z-index:-1;
+    pointer-events:none;
+    opacity:.2;
+    background:
+      repeating-linear-gradient(112deg,transparent 0 96px,rgba(70,221,255,.18) 97px 98px,transparent 99px 174px),
+      repeating-linear-gradient(68deg,transparent 0 137px,rgba(255,49,93,.14) 138px 139px,transparent 140px 242px),
+      radial-gradient(ellipse at 50% 50%,transparent 0 38%,rgba(44,210,255,.18) 38.2%,transparent 39%);
+    transform:translate3d(-1.5%,1%,0) rotate(-3deg) scale(1.08);
+    animation:desktop-loading-web 11s cubic-bezier(.35,0,.2,1) infinite alternate;
+  }
+  .app-shell.loading-shell .arcade-glitchable.is-glitching{
+    text-shadow:7px 0 rgba(255,49,93,.92),-7px 0 rgba(50,223,255,.92),0 0 18px rgba(255,255,255,.8);
+  }
+  .app-shell.loading-shell .arcade-glitchable.is-glitching::before,
+  .app-shell.loading-shell .arcade-glitchable.is-glitching::after{
+    opacity:1;
+    filter:brightness(1.7) saturate(1.25);
+  }
+  .app-shell.loading-shell .arcade-glitchable.is-glitching::before{
+    transform:translate3d(-8px,var(--glitch-y,0px),0) skewX(-4deg);
+  }
+  .app-shell.loading-shell .arcade-glitchable.is-glitching::after{
+    transform:translate3d(8px,calc(var(--glitch-y,0px) * -1),0) skewX(4deg);
+  }
   .app-shell.loading-shell .arcade-task-count{
     color:rgba(216,249,255,.72);
     text-shadow:0 0 12px rgba(82,223,255,.34);
@@ -2799,8 +2827,13 @@ html.is-android .card:focus-within { will-change:filter; }
   to{opacity:.34;transform:translate3d(4px,-2px,0) scale(1.008)}
 }
 @keyframes desktop-loading-scan{to{transform:translate3d(112%,0,0)}}
+@keyframes desktop-loading-web{
+  from{opacity:.13;transform:translate3d(-2%,1%,0) rotate(-3deg) scale(1.04)}
+  to{opacity:.28;transform:translate3d(2%,-1%,0) rotate(2deg) scale(1.1)}
+}
 @media (prefers-reduced-motion:reduce){
   .app-shell.loading-shell .arcade-loading::before,
+  .app-shell.loading-shell .arcade-loading::after,
   .app-shell.loading-shell .arcade-progress i::before{animation:none;}
 }
 
