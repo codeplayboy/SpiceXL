@@ -2746,6 +2746,64 @@ html.is-android .card:focus-within { will-change:filter; }
   .arcade-glitchable.is-glitching::before,.arcade-glitchable.is-glitching::after{background:none;box-shadow:none;}
 }
 
+/* Desktop loading polish. This is deliberately presentation-only: the
+   native/shared warm-up coordinator still owns the percentage and stage text,
+   while these layers make the real progress feel cinematic on wide screens.
+   Android is excluded by the media query and no startup timing is changed. */
+@media (min-width:1100px) and (prefers-reduced-motion:no-preference){
+  .app-shell.loading-shell .arcade-loading{
+    background:
+      radial-gradient(circle at 50% 42%,rgba(25,132,190,.16),transparent 30%),
+      radial-gradient(circle at 18% 78%,rgba(255,42,104,.1),transparent 24%),
+      #070b12;
+  }
+  .app-shell.loading-shell .arcade-loading::before{
+    content:"";
+    position:absolute;
+    inset:8%;
+    pointer-events:none;
+    opacity:.28;
+    border:1px solid rgba(83,221,255,.3);
+    clip-path:polygon(0 8%,18% 8%,18% 0,82% 0,82% 8%,100% 8%,100% 92%,82% 92%,82% 100%,18% 100%,18% 92%,0 92%);
+    transform:translate3d(0,0,0) scale(1);
+    animation:desktop-loading-frame 4.8s ease-in-out infinite alternate;
+  }
+  .app-shell.loading-shell .arcade-brand{
+    text-shadow:3px 0 rgba(255,49,93,.45),-3px 0 rgba(50,223,255,.45);
+  }
+  .app-shell.loading-shell .arcade-progress{
+    border-color:#eafcff;
+    background:rgba(3,10,18,.9);
+    box-shadow:0 0 0 1px #07131d,0 0 0 4px rgba(50,223,255,.22),0 0 34px rgba(50,223,255,.18),0 0 50px rgba(255,49,93,.08);
+  }
+  .app-shell.loading-shell .arcade-progress i{
+    background:linear-gradient(90deg,#ff315d 0%,#ff5d76 22%,#52dfff 68%,#d9fbff 100%);
+    box-shadow:0 0 12px rgba(82,223,255,.78),0 0 22px rgba(255,49,93,.22);
+    transition:width .55s cubic-bezier(.2,.8,.2,1);
+  }
+  .app-shell.loading-shell .arcade-progress i::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:repeating-linear-gradient(115deg,transparent 0 22px,rgba(255,255,255,.16) 23px 25px,transparent 26px 42px);
+    transform:translate3d(-12%,0,0);
+    animation:desktop-loading-scan 1.7s linear infinite;
+  }
+  .app-shell.loading-shell .arcade-task-count{
+    color:rgba(216,249,255,.72);
+    text-shadow:0 0 12px rgba(82,223,255,.34);
+  }
+}
+@keyframes desktop-loading-frame{
+  from{opacity:.16;transform:translate3d(-4px,2px,0) scale(.992)}
+  to{opacity:.34;transform:translate3d(4px,-2px,0) scale(1.008)}
+}
+@keyframes desktop-loading-scan{to{transform:translate3d(112%,0,0)}}
+@media (prefers-reduced-motion:reduce){
+  .app-shell.loading-shell .arcade-loading::before,
+  .app-shell.loading-shell .arcade-progress i::before{animation:none;}
+}
+
 /* Dynamic signal desk: a compact, non-layout-affecting surface for live
    release signals, catalogue events and portable continuity. */
 .dynamic-signal-button{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:2px;color:#8ee9ff;}
