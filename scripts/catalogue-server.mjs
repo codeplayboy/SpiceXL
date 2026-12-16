@@ -168,7 +168,15 @@ export function createCatalogueServer({ root = projectRoot, upstream = defaultUp
     }
 
     const relative = decodeURIComponent(url.pathname === '/' ? '/index.html' : url.pathname).replace(/^[/\\]+/, '');
-    const file = path.resolve(root, relative);
+    let file = path.resolve(root, relative);
+    // The desktop shell serves the root project, while the packaged Android
+    // assets keep shared browser vendors under www/vendor. Reuse that exact
+    // GSAP asset for desktop instead of silently dropping the loading text
+    // animation when the root vendor path is absent. Android does not use this
+    // Electron catalogue server.
+    if(relative === 'vendor/gsap.min.js' && !(await fs.stat(file).then(()=>true).catch(()=>false))){
+      file = path.resolve(root,'www','vendor','gsap.min.js');
+    }
     if (!file.startsWith(`${root}${path.sep}`)) return send(response, 403, 'Forbidden');
     try {
       const info = await fs.stat(file);
