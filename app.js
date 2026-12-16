@@ -3130,7 +3130,13 @@ render=function(){
 function arcadeRandom(min,max){return min+Math.random()*(max-min);}
 function arcadeKillGlitchMotion(){arcadeGlitchTimelines.forEach(animation=>animation?.kill?.());arcadeGlitchTimelines=[];}
 function arcadeScheduleGlitchBurst(target,index,gsap,root){
-  const wait=arcadeRandom(index===0?2.4:3.1,index===0?7.2:10.5);
+  const desktopGlitch=!isAndroid&&window.matchMedia?.('(min-width:1100px)').matches;
+  // Desktop needs the same visible text language as Android, but its larger
+  // canvas makes the short mobile bursts easy to miss. Increase presence only
+  // on desktop; mobile timing remains unchanged.
+  const wait=desktopGlitch
+    ? arcadeRandom(index===0?1.15:1.45,index===0?3.4:4.8)
+    : arcadeRandom(index===0?2.4:3.1,index===0?7.2:10.5);
   const delayed=gsap.delayedCall(wait,()=>{
     if(!target.isConnected||arcadeLoadingRoot!==root)return;
     const variants=['registration','tear','flash','registration','micro'];
@@ -3153,20 +3159,20 @@ function arcadeScheduleGlitchBurst(target,index,gsap,root){
       gsap.set(target,{clearProps:'transform,filter,textShadow,--glitch-cyan-x,--glitch-red-x,--glitch-y,--glitch-top,--glitch-bottom,--glitch-skew'});
       arcadeScheduleGlitchBurst(target,index,gsap,root);
     }});
-    const base={ease:'steps(1)',duration:arcadeRandom(.025,.055)};
+    const base={ease:'steps(1)',duration:desktopGlitch?arcadeRandom(.04,.075):arcadeRandom(.025,.055)};
     if(variant==='micro'){
       timeline.to(target,{...base,x:sign*2,skewX:sign*1.5,filter:'drop-shadow(2px 0 rgba(255,42,86,.82)) drop-shadow(-2px 0 rgba(46,218,255,.8))'})
         .to(target,{...base,x:sign*-1,skewX:0})
-        .to(target,{x:0,skewX:0,filter:'none',duration:.08,ease:'power2.out'});
+        .to(target,{x:0,skewX:0,filter:'none',duration:desktopGlitch ? .14 : .08,ease:'power2.out'});
     }else if(variant==='flash'){
       timeline.to(target,{...base,x:sign*red,skewX:sign*2,filter:'brightness(1.75) drop-shadow(4px 0 rgba(255,44,92,.95)) drop-shadow(-4px 0 rgba(46,218,255,.95))',textShadow:'4px 0 rgba(255,44,92,.95),-4px 0 rgba(46,218,255,.95),0 0 14px rgba(255,255,255,.95)'})
         .to(target,{...base,x:sign*-red,skewX:sign*-2,filter:'brightness(1.35) drop-shadow(-3px 0 rgba(255,44,92,.85)) drop-shadow(3px 0 rgba(46,218,255,.85))'})
-        .to(target,{x:0,skewX:0,filter:'none',textShadow:'none',duration:.11,ease:'power3.out'});
+        .to(target,{x:0,skewX:0,filter:'none',textShadow:'none',duration:desktopGlitch ? .18 : .11,ease:'power3.out'});
     }else{
       timeline.to(target,{...base,x:sign*red,skewX:sign*2.5,filter:'drop-shadow(3px 0 rgba(255,44,92,.92)) drop-shadow(-3px 0 rgba(46,218,255,.92))',textShadow:'3px 0 rgba(255,44,92,.88),-3px 0 rgba(46,218,255,.88)'})
         .to(target,{...base,x:sign*-red*1.35,skewX:sign*-1.8,filter:'drop-shadow(-4px 0 rgba(255,44,92,.88)) drop-shadow(4px 0 rgba(46,218,255,.88))'})
         .to(target,{...base,x:sign*2,skewX:sign*.6,filter:'drop-shadow(1px 0 rgba(255,44,92,.58)) drop-shadow(-1px 0 rgba(46,218,255,.58))'})
-        .to(target,{x:0,skewX:0,filter:'none',textShadow:'none',duration:arcadeRandom(.09,.16),ease:'power3.out'});
+        .to(target,{x:0,skewX:0,filter:'none',textShadow:'none',duration:desktopGlitch?arcadeRandom(.14,.24):arcadeRandom(.09,.16),ease:'power3.out'});
     }
     arcadeGlitchTimelines.push(timeline);
   });
