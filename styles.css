@@ -354,6 +354,27 @@ button:focus-visible,input:focus-visible { outline:2px solid var(--coral); outli
 @media (max-width:850px){.app-shell:not(.detail-shell) > main{width:calc(100% - 40px);padding-bottom:68px}.topbar{padding-inline:20px}.cinema-stage{min-height:640px}.library-head{display:block}.library-count{display:block;margin-top:18px}.detail{grid-template-columns:150px 1fr}.server{grid-template-columns:1fr auto}.server .bar,.server-score{display:none}}
 @media (max-width:560px){.app-shell:not(.detail-shell) > main{width:calc(100% - 28px);padding-bottom:54px}.topbar{height:78px;padding-inline:14px}.cinema-stage{min-height:690px;border-radius:16px}.stage-copy{left:8%;bottom:125px;top:auto;width:84%}.stage-copy h1{font-size:54px}.stage-copy p{font-size:12px}.scene-rail{top:18px;right:18px}.library-page{padding-top:24px}.library-head h1{font-size:48px}.detail{grid-template-columns:1fr}.detail-poster{width:155px}.modal-actions>*{flex:1;justify-content:center}.card-save{opacity:1;transform:none}.search{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}.card-save{opacity:1;transform:none}}
+
+/* Desktop-only comic-book motion layer. It intentionally leaves the Android
+   surface unchanged and animates only compositor-friendly transforms and
+   opacity, so the richer desktop presentation does not add layout churn. */
+@media (min-width:1100px) and (prefers-reduced-motion:no-preference){
+  body::after{content:"";position:fixed;inset:-12%;z-index:-1;pointer-events:none;opacity:.14;background-image:radial-gradient(circle at 20% 20%,rgba(255,74,116,.9) 0 1px,transparent 1.5px),radial-gradient(circle at 70% 65%,rgba(50,220,255,.75) 0 1px,transparent 1.5px);background-size:23px 23px,31px 31px;mix-blend-mode:screen;transform:translate3d(0,0,0) rotate(-2deg) scale(1.06);animation:desktop-spider-dots 18s ease-in-out infinite alternate}
+  .cinema-stage{isolation:isolate}
+  .cinema-stage::after{content:"";position:absolute;inset:-20%;z-index:-1;pointer-events:none;opacity:.24;background:repeating-linear-gradient(118deg,transparent 0 42px,rgba(91,225,255,.22) 43px 44px,transparent 45px 84px),repeating-linear-gradient(62deg,transparent 0 57px,rgba(255,75,120,.18) 58px 59px,transparent 60px 112px);transform:translate3d(-2%,1%,0) rotate(-3deg) scale(1.04);animation:desktop-spider-web 13s cubic-bezier(.35,0,.2,1) infinite alternate}
+  .cinema-stage .stage-copy{transform:translate3d(0,0,0);animation:desktop-hero-arrive .8s cubic-bezier(.2,.8,.2,1) both}
+  .cinema-stage .stage-copy::after{content:"";position:absolute;inset:-10px -18px -16px -22px;z-index:-1;pointer-events:none;opacity:.18;border:1px solid rgba(83,221,255,.35);transform:translate3d(10px,4px,0) skewX(-3deg);animation:desktop-comic-offset 2.8s steps(2,end) infinite}
+  .home-reference .scene-thumb,.home-reference .stage-actions button,.home-reference .section-title{transform:translate3d(0,0,0);transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .28s ease}
+  .home-reference .scene-thumb:hover,.home-reference .stage-actions button:hover{transform:translate3d(0,-5px,0) rotate(-1deg)}
+  .home-reference .section-title::after{content:"";display:block;width:72px;height:2px;margin-top:9px;background:linear-gradient(90deg,#ff4f83,#52ddff,transparent);transform-origin:left center;transform:scaleX(.55);opacity:.72;transition:transform .32s ease,opacity .32s ease}
+  .home-reference .section:hover .section-title::after{transform:scaleX(1);opacity:1}
+  .home-reference .card:hover .poster{transform:translate3d(0,-6px,0) rotate(-.8deg)}
+  .home-reference .card:hover h3{transform:translate3d(3px,0,0)}
+}
+@keyframes desktop-spider-dots{from{transform:translate3d(-1.5%,-1%,0) rotate(-2deg) scale(1.06)}to{transform:translate3d(1.5%,1%,0) rotate(1deg) scale(1.1)}}
+@keyframes desktop-spider-web{from{transform:translate3d(-2%,1%,0) rotate(-3deg) scale(1.04);opacity:.16}to{transform:translate3d(2%,-1%,0) rotate(2deg) scale(1.08);opacity:.3}}
+@keyframes desktop-hero-arrive{from{opacity:.72;transform:translate3d(22px,8px,0) scale(.985)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+@keyframes desktop-comic-offset{0%,100%{opacity:.12;transform:translate3d(9px,3px,0) skewX(-3deg)}45%{opacity:.3;transform:translate3d(-4px,-2px,0) skewX(2deg)}55%{opacity:.18;transform:translate3d(5px,1px,0) skewX(-1deg)}}
 .loading-page { min-height:680px; padding-top:40px; }
 .cinematic-loading { position:relative; min-height:calc(100vh - 120px); display:grid; align-content:center; overflow:hidden; isolation:isolate; background:radial-gradient(circle at 50% 35%,rgba(12,78,105,.24),transparent 34%),linear-gradient(145deg,#03070d,#071624 58%,#02050a); }
 .loading-atmosphere { position:absolute; inset:0; z-index:-1; overflow:hidden; pointer-events:none; }
