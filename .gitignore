@@ -1,0 +1,14 @@
+node_modules/
+artifacts/
+test-results/
+build/
+release/
+**/build/
+**/.gradle/
+.agents/
+promo-trailer/
+/*.png
+/*.mp4
+/*.zip
+/*.xml
+*.log

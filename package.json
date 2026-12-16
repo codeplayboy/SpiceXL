@@ -1,0 +1,70 @@
+{
+  "name": "framex-reimagined",
+  "version": "1.1.1",
+  "description": "SpiceXL desktop streaming catalogue client",
+  "author": "SpiceXL",
+  "private": true,
+  "type": "module",
+  "main": "electron/main.mjs",
+  "scripts": {
+    "start": "node scripts/dev-server.mjs",
+    "check": "node --check app.js",
+    "test": "node --test tests/*.test.mjs",
+    "android:prepare": "node scripts/prepare-android.mjs",
+    "android:add": "npx cap add android",
+    "android:sync": "npm run android:prepare && npx cap sync android",
+    "android:open": "npx cap open android",
+    "desktop:dev": "electron .",
+    "desktop:build": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^8.6.0",
+    "@capacitor/cli": "^8.5.3",
+    "@capacitor/core": "^8.6.0",
+    "@playwright/test": "^1.64.1",
+    "electron": "^45.0.0",
+    "electron-builder": "^26.18.0",
+    "three": "^0.186.1",
+    "typescript": "^7.0.2"
+  },
+  "build": {
+    "appId": "com.spicexl.desktop",
+    "productName": "SpiceXL",
+    "asar": true,
+    "directories": {
+      "output": "release/windows"
+    },
+    "icon": "assets/spicexl-official-logo.png",
+    "files": [
+      "app.js",
+      "*.js",
+      "index.html",
+      "styles.css",
+      "assets/**",
+      "electron/**",
+      "scripts/catalogue-server.mjs"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "include": "build/installer.nsh",
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "SpiceXL",
+      "uninstallDisplayName": "SpiceXL"
+    }
+  },
+  "dependencies": {
+    "gsap": "^3.13.0"
+  }
+}
