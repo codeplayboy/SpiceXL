@@ -1158,8 +1158,45 @@ async function warmRenderedHomeArtwork(){
  await Promise.all(Array.from({length:Math.min(isAndroid?3:6,images.length)},worker));
  const result={expected:images.length,ready,failed};underlay.remove();return result;
 }
+async function waitForVisibleHomeArtwork(){
+ const home=document.querySelector('.home-reference');
+ if(!home)return {expected:0,ready:0,failed:0};
+ // URL validation in the hidden preflight tree does not guarantee that the
+ // image elements which will actually be painted in Home have a decoded
+ // frame. Promote only the first viewport and immediately adjacent cards;
+ // the complete catalogue and its artwork remain mounted and unchanged.
+ const images=[];
+ const add=image=>{
+  if(!image||!image.src||images.includes(image))return;
+  image.loading='eager';image.fetchPriority='high';images.push(image);
+ };
+ home.querySelectorAll('.cinema-stage img').forEach(add);
+ for(const rail of home.querySelectorAll('.rail,.grid'))
+  [...rail.querySelectorAll('.card img')].slice(0,12).forEach(add);
+ let cursor=0,ready=0,failed=0;
+ const waitOne=async image=>{
+  const loaded=image.complete&&image.naturalWidth>0?true:await new Promise(resolve=>{
+   let settled=false;
+   const finish=value=>{if(settled)return;settled=true;image.removeEventListener('load',onLoad);image.removeEventListener('error',onError);resolve(value);};
+   const onLoad=()=>finish(true),onError=()=>finish(false);
+   image.addEventListener('load',onLoad,{once:true});image.addEventListener('error',onError,{once:true});
+   window.setTimeout(()=>finish(Boolean(image.complete&&image.naturalWidth>0)),10000);
+  });
+  if(!loaded){failed++;return;}
+  try{if(typeof image.decode==='function')await image.decode();}catch{}
+  image.closest('.poster')?.classList.add('is-ready');ready++;
+ };
+ const worker=async()=>{while(cursor<images.length)await waitOne(images[cursor++]);};
+ await Promise.all(Array.from({length:Math.min(isAndroid?3:6,images.length)},worker));
+ return {expected:images.length,ready,failed};
+}
 function hydrateHomeDomForReveal(){if(state.page!=='home')return false;const home=document.querySelector('.home-reference');if(!home)return false;for(const key of startupHomeRailKeys){const items=homeShelfItems(key);let shelf=home.querySelector(`[data-home-shelf="${key}"]`);if(!shelf){const configured=HOME_SHELF_COPY[key]||HOME_GENRE_SHELVES.find(entry=>entry.key===key);if(!configured)continue;const [title,note]=Array.isArray(configured)?configured:[configured.title,configured.note];insertHomeShelfMarkup(home,key,section(title,note,items,{key,allowEmpty:true}));shelf=home.querySelector(`[data-home-shelf="${key}"]`);}const rail=shelf?.querySelector('.rail,.grid');if(!rail||rail.querySelector('.card')||!items.length)continue;const list=preparedHomeItems(key,items).slice(0,homeRailLimit);rail.innerHTML=list.map((item,index)=>card(item,index*35,key,{checkAvailability:false})).join('');shelf.dataset.homePlaceholder='false';}prioritizeHomeArtwork();const report=startupHomeRailKeys.map(key=>{const items=homeShelfItems(key).filter(item=>item?.id&&hasArtwork(item));const newest=sortContent(items,'release')[0];const configured=HOME_GENRE_SHELVES.find(entry=>entry.key===key);return {key,mediaType:configured?.type||(['popular_tv','kdramas','cdramas','action_tv','crime_tv','drama_tv','family_tv','fantasy_tv','horror_tv','mystery_tv','romance_tv','scifi_tv','documentary_tv','animation_tv'].includes(key)?'tv':'movie'),verifiedCount:items.length,target:homeRailLimit,shortfall:Math.max(0,homeRailLimit-items.length),latestRelease:newest?.release_date||newest?.first_air_date||newest?.year||'',rendered:Boolean(home.querySelector(`[data-home-shelf="${key}"]`)),cards:home.querySelectorAll(`[data-home-shelf="${key}"] .card`).length};});window.__spicexlHomeCurationReport=homeCurationReport(state.home);console.info('[SpiceXL home rail report]',JSON.stringify({configured:startupHomeRailKeys.length,rendered:report.filter(item=>item.rendered).length,target:homeRailLimit,achieved:report.filter(item=>item.verifiedCount>=homeRailLimit).length,nonEmpty:report.filter(item=>item.verifiedCount>0).length,rails:report,curation:window.__spicexlHomeCurationReport}));return report.every(item=>item.rendered);}
-function revealPreparedHome(){startupArtworkUnderlay=false;state.home=ensureHomeRails(state.home||offlineFallbackHome);activeHomeSnapshotLocked=true;homePreparedSelections.clear();homeExposureCounts=new Map();homeExposureLanguages=new Set();homeShelfObserver?.disconnect();homeShelfObserver=null;homeCardAppendJobs.length=0;homeWarmupReady=true;state.loading=false;render();const hydrated=hydrateHomeDomForReveal();preparedHomeView=document.querySelector('.home-reference')?.closest('main')||null;if(preparedHomeView)viewCache.set('home',preparedHomeSignature,preparedHomeView);return Boolean(preparedHomeView&&document.querySelector('.home-reference'))&&hydrated;}
+async function revealPreparedHome(){startupArtworkUnderlay=false;state.home=ensureHomeRails(state.home||offlineFallbackHome);activeHomeSnapshotLocked=true;homePreparedSelections.clear();homeExposureCounts=new Map();homeExposureLanguages=new Set();homeShelfObserver?.disconnect();homeShelfObserver=null;homeCardAppendJobs.length=0;homeWarmupReady=true;state.loading=false;render();const hydrated=hydrateHomeDomForReveal();settlePosterFrames();
+ // Keep the existing loading surface over the real Home DOM until the
+ // visible image elements—not only a hidden preflight copy—have decoded.
+ const gate=document.createElement('div');gate.className='startup-artwork-gate';gate.style.cssText='position:fixed;inset:0;z-index:99999;background:#070b14;';gate.innerHTML=loadingView();app.appendChild(gate);
+ const renderedArtwork=await waitForVisibleHomeArtwork();gate.remove();window.__spicexlArtworkWarmup={...(window.__spicexlArtworkWarmup||{}),visible:renderedArtwork};
+ preparedHomeView=document.querySelector('.home-reference')?.closest('main')||null;if(preparedHomeView)viewCache.set('home',preparedHomeSignature,preparedHomeView);return Boolean(preparedHomeView&&document.querySelector('.home-reference'))&&hydrated;}
 function initializeHomeRailContinuations(){
  if(!isAndroid||innerWidth>820||state.page!=='home')return;
  for(const shelf of document.querySelectorAll('.home-reference [data-home-shelf]')){
@@ -1615,7 +1652,7 @@ window.addEventListener('spicexlstartuprecovery',()=>{
    await finishArcadeLoadingTransition();
    state.home=ensureHomeRails(state.home||{hero:fallback[0],rails:{trending_movies:{results:fallback},popular_movies:{results:fallback},new_releases:{results:fallback}}});
    homeHasLiveFeed=Boolean(cachedHome||state.home);
-   revealPreparedHome();
+   await revealPreparedHome();
    homeLastLoadedAt=Date.now();
   });
  }
@@ -1827,7 +1864,7 @@ async function loadHome(){
  // DOM after navigation and exposed partially enriched rails. The next cold
  // reveal (or a future atomic snapshot commit) will consume the persisted
  // organized data; the currently visible view remains stable.
- if(needsWarmup)revealPreparedHome();
+ if(needsWarmup)await revealPreparedHome();
  // A successful Home response is a new catalogue snapshot. Rebuild the featured
  // list against it immediately instead of letting the carousel's independent
  // 10-minute timer keep showing titles from the previous snapshot.
