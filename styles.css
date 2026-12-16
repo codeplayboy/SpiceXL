@@ -2793,67 +2793,15 @@ html.is-android .card:focus-within { will-change:filter; }
   .dynamic-skip-intro{transition:none;}
 }
 
-/* Desktop comic-print treatment. Inspired by the visual grammar of printed
-   comics—halftone fields, hatch/ray marks and misregistered colour passes—this
-   remains an original SpiceXL treatment and leaves the retro progress bar
-   itself unchanged. */
+/* Desktop text-only Spider-Verse-inspired treatment. The loader background and
+   pixel progress bar stay exactly as designed; only the live text receives
+   richer registration and slice animation. */
 @media (min-width:1100px) and (prefers-reduced-motion:no-preference){
-  .app-shell.loading-shell .arcade-loading::before{
-    content:"";
-    position:absolute;
-    inset:-12%;
-    z-index:-1;
-    pointer-events:none;
-    opacity:.14;
-    background:
-      radial-gradient(circle at 21% 28%,rgba(255,49,93,.8) 0 1px,transparent 1.7px),
-      radial-gradient(circle at 76% 64%,rgba(50,223,255,.72) 0 1px,transparent 1.7px);
-    background-size:19px 19px,27px 27px;
-    background-position:0 0,11px 9px;
-    mix-blend-mode:screen;
-    transform:translate3d(-1%,1%,0) rotate(-2deg) scale(1.06);
-    animation:spicexl-print-drift 13s steps(18,end) infinite alternate;
-  }
-  .app-shell.loading-shell .arcade-loading::after{
-    content:"";
-    position:absolute;
-    inset:-25%;
-    z-index:-1;
-    pointer-events:none;
-    opacity:.1;
-    background:
-      repeating-linear-gradient(116deg,transparent 0 74px,rgba(255,255,255,.32) 75px 76px,transparent 77px 148px),
-      repeating-linear-gradient(64deg,transparent 0 108px,rgba(255,255,255,.22) 109px 110px,transparent 111px 218px);
-    mix-blend-mode:screen;
-    transform:translate3d(0,0,0) rotate(-4deg) scale(1.08);
-    animation:spicexl-hatch-sweep 9s steps(12,end) infinite alternate;
-  }
-  .app-shell.loading-shell .arcade-loading-content{
-    position:relative;
-  }
-  .app-shell.loading-shell .arcade-loading-content::before,
-  .app-shell.loading-shell .arcade-loading-content::after{
-    content:"";
-    position:absolute;
-    inset:-30px -48px;
-    pointer-events:none;
-    border:1px solid rgba(255,255,255,.14);
-    clip-path:polygon(0 9%,12% 9%,12% 0,88% 0,88% 9%,100% 9%,100% 91%,88% 91%,88% 100%,12% 100%,12% 91%,0 91%);
-    transform:translate3d(0,0,0);
-    opacity:.34;
-  }
-  .app-shell.loading-shell .arcade-loading-content::before{
-    border-color:rgba(255,49,93,.38);
-    transform:translate3d(-4px,2px,0);
-    animation:spicexl-registration-red 2.8s steps(5,end) infinite;
-  }
-  .app-shell.loading-shell .arcade-loading-content::after{
-    border-color:rgba(50,223,255,.38);
-    transform:translate3d(4px,-2px,0);
-    animation:spicexl-registration-cyan 3.2s steps(6,end) infinite;
+  .app-shell.loading-shell .arcade-glitchable{
+    text-shadow:2px 0 rgba(255,49,93,.18),-2px 0 rgba(50,223,255,.18);
   }
   .app-shell.loading-shell .arcade-glitchable.is-glitching{
-    text-shadow:5px 0 rgba(255,49,93,.9),-5px 0 rgba(50,223,255,.9),0 0 12px rgba(255,255,255,.72);
+    text-shadow:7px 0 rgba(255,49,93,.96),-7px 0 rgba(50,223,255,.96),0 0 14px rgba(255,255,255,.82);
   }
   .app-shell.loading-shell .arcade-glitchable.is-glitching::before,
   .app-shell.loading-shell .arcade-glitchable.is-glitching::after{
@@ -2861,29 +2809,8 @@ html.is-android .card:focus-within { will-change:filter; }
     filter:none;
   }
 }
-@keyframes spicexl-print-drift{
-  from{transform:translate3d(-1%,1%,0) rotate(-2deg) scale(1.06);opacity:.1}
-  to{transform:translate3d(1%,-1%,0) rotate(1deg) scale(1.1);opacity:.18}
-}
-@keyframes spicexl-hatch-sweep{
-  from{transform:translate3d(-2%,1%,0) rotate(-4deg) scale(1.08);opacity:.06}
-  to{transform:translate3d(2%,-1%,0) rotate(2deg) scale(1.12);opacity:.14}
-}
-@keyframes spicexl-registration-red{
-  0%,100%{transform:translate3d(-4px,2px,0);opacity:.22}
-  46%{transform:translate3d(-7px,3px,0);opacity:.4}
-  52%{transform:translate3d(-2px,0,0);opacity:.25}
-}
-@keyframes spicexl-registration-cyan{
-  0%,100%{transform:translate3d(4px,-2px,0);opacity:.22}
-  46%{transform:translate3d(7px,-3px,0);opacity:.4}
-  52%{transform:translate3d(2px,0,0);opacity:.25}
-}
 @media (prefers-reduced-motion:reduce){
-  .app-shell.loading-shell .arcade-loading::before,
-  .app-shell.loading-shell .arcade-loading::after,
-  .app-shell.loading-shell .arcade-loading-content::before,
-  .app-shell.loading-shell .arcade-loading-content::after{animation:none;}
+  .app-shell.loading-shell .arcade-glitchable{ text-shadow:none; }
 }
 
 /* Release Radar premium signal sheet overrides. The existing selectors above
